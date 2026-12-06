@@ -514,7 +514,14 @@ impl Window {
 
     #[inline]
     pub fn set_cursor_visible(&self, visible: bool) {
-        self.window_state.lock().unwrap().set_cursor_visible(visible);
+        let mut window_state = self.window_state.lock().unwrap();
+        // Re-applying an unchanged visibility re-commits the cursor surface; skip it here rather
+        // than in `WindowState::set_cursor_visible`, which `reload_cursor_style` relies on to
+        // re-apply the state to a newly entered pointer.
+        if window_state.cursor_visible == visible {
+            return;
+        }
+        window_state.set_cursor_visible(visible);
     }
 
     pub fn request_user_attention(&self, request_type: Option<UserAttentionType>) {

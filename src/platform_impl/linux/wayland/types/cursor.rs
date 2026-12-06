@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use cursor_icon::CursorIcon;
 
 use sctk::reexports::client::protocol::wl_shm::Format;
@@ -19,6 +21,8 @@ impl Default for SelectedCursor {
 
 #[derive(Debug)]
 pub struct CustomCursor {
+    /// The image this buffer was drawn from, so setting the same cursor again can be skipped.
+    pub source: Arc<CursorImage>,
     pub buffer: Buffer,
     pub w: i32,
     pub h: i32,
@@ -27,7 +31,7 @@ pub struct CustomCursor {
 }
 
 impl CustomCursor {
-    pub(crate) fn new(pool: &mut SlotPool, image: &CursorImage) -> Self {
+    pub(crate) fn new(pool: &mut SlotPool, image: &Arc<CursorImage>) -> Self {
         let (buffer, canvas) = pool
             .create_buffer(
                 image.width as i32,
@@ -49,6 +53,7 @@ impl CustomCursor {
         }
 
         CustomCursor {
+            source: image.clone(),
             buffer,
             w: image.width as i32,
             h: image.height as i32,

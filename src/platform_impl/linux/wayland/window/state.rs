@@ -751,6 +751,14 @@ impl WindowState {
             },
         };
 
+        // Setting the cursor already shown is a no-op: re-drawing it allocates a buffer and commits
+        // the cursor surface, and a toolkit that sets its cursor every frame would pay that per
+        // frame. Entering the window re-applies the selected cursor (`reload_cursor_style`).
+        if matches!(&self.selected_cursor, SelectedCursor::Custom(c) if Arc::ptr_eq(&c.source, &cursor))
+        {
+            return;
+        }
+
         let cursor = {
             let mut pool = self.custom_cursor_pool.lock().unwrap();
             CustomCursor::new(&mut pool, &cursor)
