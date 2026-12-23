@@ -486,6 +486,9 @@ impl Window {
                 return Err(ExternalError::Os(os_error!(io::Error::last_os_error())));
             }
         }
+        // `WM_MOUSEMOVE` drops a move to the last reported position as spurious. After a warp that
+        // position is out of date, and a move that returns to it is the user's.
+        self.window_state_lock().mouse.last_position = None;
         Ok(())
     }
 
