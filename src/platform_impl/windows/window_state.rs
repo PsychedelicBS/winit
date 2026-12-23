@@ -501,14 +501,10 @@ impl CursorFlags {
                             let cy = (client_rect.top + client_rect.bottom) / 2;
                             Some(RECT { left: cx, right: cx + 1, top: cy, bottom: cy + 1 })
                         }
-                    } else if self.contains(CursorFlags::HIDDEN) {
-                        // Confine the cursor to the center of the window if the cursor is hidden.
-                        // This avoids problems with the cursor activating
-                        // the taskbar if the window borders or overlaps that.
-                        let cx = (client_rect.left + client_rect.right) / 2;
-                        let cy = (client_rect.top + client_rect.bottom) / 2;
-                        Some(RECT { left: cx, right: cx + 1, top: cy, bottom: cy + 1 })
                     } else {
+                        // Shown or hidden, a confined cursor has the whole client area. Upstream
+                        // clips a hidden one to the centre pixel, which leaves an application that
+                        // warps it back each frame no travel to read (survey-studio#2574).
                         Some(client_rect)
                     }
                 },
